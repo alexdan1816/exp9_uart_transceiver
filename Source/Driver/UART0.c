@@ -74,11 +74,12 @@ void UART0_IRQHandler(void)
 			break;
 
       case UART_RDA:		//Receive Data Available
+      case 6:             //Character Timeout Interrupt (CTI)
 				LS_Buf = SN_UART0->LS;
         bUART0_RecvNew = 1;                                        
-				if ((LS_Buf & mskUART_LS_RDR) == UART_LS_RDR)//Receiver Data Ready
+				while ((SN_UART0->LS & mskUART_LS_RDR) == mskUART_LS_RDR)
 				{
-					bUART0_RecvFIFO[GulNum] = SN_UART0->RB;
+					bUART0_RecvFIFO[GulNum] = (uint8_t)SN_UART0->RB;
 					GulNum++;
 					if (GulNum >= UART0_BUFF_SIZE)
 					{
@@ -273,12 +274,8 @@ void UART0_Disable(void)
 *****************************************************************************/
 void UART0_InterruptEnable(void)
 {
-	SN_UART0->IE =(UART_RDAIE_EN			//Enables the Receive Data Available(RDA) interrupt	
-								|	UART_THREIE_EN		//Enable THRE interrupt					
-								|	UART_RLSIE_EN			//Enable Receive Line Status(RLS) interrupt									
-								|	UART_TEMTIE_EN		//Enable TEMT interrupt
-								|	UART_ABEOIE_EN		//Enable Auto Baud interrupt
-								|	UART_ABTOIE_EN);	//Enable Auto Baud time-out interrupt
+	SN_UART0->IE = (UART_RDAIE_EN			//Enables the Receive Data Available(RDA) interrupt	
+								|	UART_RLSIE_EN);			//Enable Receive Line Status(RLS) interrupt									
 }
 
 /*****************************************************************************

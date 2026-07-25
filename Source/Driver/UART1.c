@@ -41,7 +41,7 @@ uint8_t bUART1_RecvFIFO[56];
 * Return		: None
 * Note			: None
 *****************************************************************************/
-__irq void UART1_IRQHandler(void)
+void UART1_IRQHandler(void)
 {
 	uint32_t II_Buf, LS_Buf;
 	volatile uint32_t Null_Buf;
@@ -73,18 +73,19 @@ __irq void UART1_IRQHandler(void)
 			break;
 
       case UART_RDA:		//Receive Data Available
+      case 6:             //Character Timeout Interrupt (CTI)
 				LS_Buf = SN_UART1->LS;
         bUART1_RecvNew = 1;                                        
-				if ((LS_Buf & mskUART_LS_RDR) == UART_LS_RDR)//Receiver Data Ready
+				while ((SN_UART1->LS & mskUART_LS_RDR) == mskUART_LS_RDR)
 				{
-					bUART1_RecvFIFO[GulNum1] = SN_UART1->RB;
+					bUART1_RecvFIFO[GulNum1] = (uint8_t)SN_UART1->RB;
 					GulNum1++;
+					if (GulNum1 == 56)
+					{
+						GulNum1 = 0;
+					}
 				}
-				if(GulNum1 == 56)
-				{
-					GulNum1 = 0;
-				}
-      break;
+       break;
             
 			case UART_THRE:		//THRE interrupt
 				LS_Buf = SN_UART1->LS;
@@ -221,12 +222,8 @@ void UART1_Disable(void)
 *****************************************************************************/
 void UART1_InterruptEnable(void)
 {
-	SN_UART1->IE =(UART_RDAIE_EN			//Enables the Receive Data Available(RDA) interrupt	
-								|	UART_THREIE_EN		//Enable THRE interrupt					
-								|	UART_RLSIE_EN			//Enable Receive Line Status(RLS) interrupt									
-								|	UART_TEMTIE_EN		//Enable TEMT interrupt
-								|	UART_ABEOIE_EN		//Enable Auto Baud interrupt
-								|	UART_ABTOIE_EN);	//Enable Auto Baud time-out interrupt
+	SN_UART1->IE = (UART_RDAIE_EN			//Enables the Receive Data Available(RDA) interrupt	
+								|	UART_RLSIE_EN);			//Enable Receive Line Status(RLS) interrupt									
 }
 
 /*****************************************************************************

@@ -4,6 +4,7 @@
 ".\objects\gpio.o"
 ".\objects\wdt.o"
 ".\objects\uart0.o"
+".\objects\uart1.o"
 ".\objects\utility.o"
 ".\objects\ct16b0.o"
 ".\objects\ct16b1.o"
